@@ -1,0 +1,283 @@
+{
+  "name": "AI Invoice Processing - Gemini",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "adbed62e-5c93-4bec-a481-872b8e5ffd26",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2222222-2222-4222-8222-222222222222",
+              "name": "invoiceText",
+              "value": "INVOICE\\nInvoice No: INV-2026-001\\nDate: 05-12-2026\\nVendor: ABC Traders\\nCustomer: Demo Company\\nSubtotal: 10000\\nGST: 1800\\nTotal: 11800\\nPayment Status: Unpaid",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "752cfe29-1f9d-4f21-853f-50f6f20e8257",
+      "name": "Sample Invoice Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({contents:[{parts:[{text:'Extract invoice details from the text below. Return ONLY valid JSON, no markdown, with these keys: invoice_number, invoice_date, vendor_name, customer_name, subtotal, tax, total, payment_status, currency. Use null for missing values. Invoice text:\\n' + $json.invoiceText}]}]}) }}",
+        "options": {}
+      },
+      "id": "682a6504-7764-4d0f-8022-287d955a06ed",
+      "name": "Extract Invoice with Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';\nconst cleaned = raw.replace(/```json\\s*/i, '').replace(/```/g, '').trim();\nlet invoice;\ntry {\n  invoice = JSON.parse(cleaned);\n} catch (error) {\n  throw new Error('Gemini did not return valid JSON. Raw response: ' + raw);\n}\nreturn [{ json: invoice }];"
+      },
+      "id": "7c419b14-ae2f-446f-b56a-72f549642b64",
+      "name": "Parse Invoice JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8",
+          "mode": "list",
+          "cachedResultName": "Appointmeent ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 350482822,
+          "mode": "list",
+          "cachedResultName": "n8n-sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit#gid=350482822"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_number": "={{ $json.invoice_number }}",
+            "invoice_date": "={{ $json.invoice_date }}",
+            "vendor_name": "={{ $json.vendor_name }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "subtotal": "={{ $json.subtotal }}",
+            "tax": "={{ $json.tax }}",
+            "total": "={{ $json.total }}",
+            "payment_status": "={{ $json.payment_status }}",
+            "currency": "={{ $json.currency }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        0
+      ],
+      "id": "67ed6384-5ab4-41bf-8dd3-69d8998fc536",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample Invoice Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Invoice Text": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Invoice with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Parse Invoice JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Invoice JSON": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "524001fe-f622-45fd-a7f6-cfc96fd483e2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9bb2ab1a49ba4c0e99e4ae77b8db58c1d20e1956a20674e9e0f719996a88fe56"
+  },
+  "nodeGroups": [],
+  "id": "HFzKLbirE3R5Vv2g",
+  "tags": []
+}
